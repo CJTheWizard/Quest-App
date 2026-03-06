@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CODE ASCEND — Learn AI & Software Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cyan: #00f5d4;
+    --pink: #f72585;
+    --gold: #ffd60a;
+    --purple: #7c3aed;
+    --bg: #030712;
+    --surface: #0f172a;
+    --border: #1e293b;
+    --muted: #475569;
+    --text: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 15% 15%, #00f5d418 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 85%, #7c3aed18 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, #f7258510 0%, transparent 60%);
+  }
+  #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+  /* Header */
+  #header {
+    position: sticky; top: 0; z-index: 100;
+    padding: 18px 18px 0;
+    background: linear-gradient(180deg, #030712 60%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .game-title { font-family: 'Orbitron', monospace; }
+  .game-title-sub { font-size: 9px; color: var(--cyan); letter-spacing: 0.25em; font-weight: 700; }
+  .game-title-main { font-size: 15px; color: #f1f5f9; line-height: 1; }
+  .level-box { display: flex; align-items: center; gap: 10px; }
+  .level-label { text-align: right; }
+  .level-label span:first-child { display: block; font-size: 9px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+  .level-num { font-family: 'Orbitron', monospace; font-size: 26px; color: var(--gold); line-height: 1; }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    box-shadow: 0 0 20px #00f5d430;
+  }
+
+  /* XP Bar */
+  .xp-section { margin-bottom: 12px; }
+  .xp-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 5px; font-family: 'Share Tech Mono', monospace; }
+  .xp-track { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; border: 1px solid #334155; }
+  .xp-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    box-shadow: 0 0 14px #00f5d4aa;
+    transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* Stats */
+  .stats-row { display: flex; gap: 6px; margin-bottom: 12px; }
+  .stat-pill {
+    flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px;
+  }
+  .stat-pill .sl { font-size: 9px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+  .stat-pill .sv { font-size: 13px; font-weight: 700; color: var(--text); }
+
+  /* Nav tabs */
+  .nav-tabs { display: flex; border-bottom: 1px solid var(--border); gap: 2px; }
+  .nav-tab {
+    flex: 1; padding: 10px 4px; background: none; border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted); font-family: 'Rajdhani', sans-serif;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.05em;
+  }
+  .nav-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+  /* Main content */
+  #main { flex: 1; padding: 0 18px 80px; overflow-y: auto; }
+
+  /* Branch filter */
+  .branch-filter { display: flex; gap: 6px; margin: 14px 0 16px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 5px 12px; border-radius: 20px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    color: var(--muted); font-size: 10px; font-weight: 700;
+    cursor: pointer; font-family: 'Rajdhani', sans-serif;
+    transition: all 0.2s; letter-spacing: 0.05em;
+  }
+  .filter-btn.active { background: rgba(0,245,212,0.12); border-color: var(--cyan); color: var(--cyan); }
+
+  /* Branch section */
+  .branch-section { margin-bottom: 22px; }
+  .branch-header {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .branch-header-info .bn { font-size: 12px; font-weight: 700; }
+  .branch-header-info .bd { font-size: 10px; color: var(--muted); }
+  .branch-count { margin-left: auto; font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+
+  /* Quest card */
+  .quest-card {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .quest-card:hover:not(.locked) { transform: translateX(3px); }
+  .quest-card.locked { opacity: 0.38; cursor: default; }
+  .quest-card.completed { border-color: #1e3a2f; }
+  .quest-card.active { border-color: var(--cyan); background: rgba(0,245,212,0.07); }
+  .quest-icon { font-size: 22px; flex-shrink: 0; }
+  .quest-info { flex: 1; min-width: 0; }
+  .quest-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .quest-name.done { color: var(--muted); }
+  .quest-branch-label { font-size: 9px; margin-top: 2px; opacity: 0.8; font-family: 'Share Tech Mono', monospace; }
+  .quest-xp { font-size: 11px; color: var(--gold); font-weight: 700; font-family: 'Share Tech Mono', monospace; flex-shrink: 0; }
+
+  /* Quest detail */
+  #quest-detail { display: none; margin-top: 14px; }
+  #quest-detail.visible { display: block; }
+  .back-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 11px; font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    padding: 0 0 12px; display: flex; align-items: center; gap: 5px;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--cyan); }
+  .detail-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .detail-header { padding: 20px 22px; }
+  .detail-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; font-family: 'Share Tech Mono', monospace; }
+  .detail-title { font-family: 'Orbitron', monospace; font-size: 17px; color: #f1f5f9; line-height: 1.2; }
+  .detail-xp-badge {
+    display: inline-block; margin-top: 8px;
+    background: rgba(255,214,10,0.12); border: 1px solid rgba(255,214,10,0.3);
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 12px; color: var(--gold); font-weight: 700; font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Step nav */
+  .step-nav { display: flex; gap: 4px; padding: 0 22px 16px; }
+  .step-btn {
+    flex: 1; padding: 6px 2px; border-radius: 6px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    font-size: 9px; font-weight: 700; cursor: pointer; font-family: 'Rajdhani', sans-serif;
+    transition: all 0.2s; text-align: center; letter-spacing: 0.03em;
+  }
+  .step-btn.active { color: #000; }
+  .step-btn.done-step { color: #334155; border-color: #1e293b; }
+
+  /* Step content */
+  .step-content { padding: 4px 22px 22px; }
+
+  .lore-box {
+    background: rgba(255,255,255,0.03); border-left: 3px solid;
+    border-radius: 0 8px 8px 0; padding: 16px 18px;
+    font-style: italic; color: #94a3b8; line-height: 1.75; font-size: 14px;
+  }
+  .learn-text { color: #cbd5e1; line-height: 1.8; font-size: 14px; }
+  .concepts-list { display: flex; flex-direction: column; gap: 7px; }
+  .concept-item {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.04); border-radius: 8px; padding: 9px 13px;
+  }
+  .concept-num { font-weight: 700; font-size: 11px; font-family: 'Share Tech Mono', monospace; }
+  .concept-text { color: #e2e8f0; font-size: 13px; }
+  .challenge-box {
+    background: rgba(255,214,10,0.06); border: 1px solid rgba(255,214,10,0.2);
+    border-radius: 10px; padding: 16px 17px; color: #fef3c7; line-height: 1.8; font-size: 14px;
+  }
+  .challenge-hint { margin-top: 10px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  .action-btn {
+    display: block; width: 100%; margin-top: 18px; padding: 12px;
+    border: none; border-radius: 9px; font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.07em;
+    transition: all 0.2s;
+  }
+  .action-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+  .claim-center { text-align: center; }
+  .claim-icon { font-size: 52px; margin-bottom: 14px; display: block; }
+  .claim-title { font-family: 'Orbitron', monospace; font-size: 17px; color: #f1f5f9; margin-bottom: 6px; }
+  .claim-sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
+  .claim-xp-display {
+    background: rgba(255,214,10,0.1); border: 1px solid rgba(255,214,10,0.3);
+    border-radius: 10px; padding: 12px; font-size: 22px; margin-bottom: 20px;
+  }
+  .claim-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #fff; font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.07em;
+    box-shadow: 0 0 28px #00f5d450; transition: all 0.2s;
+  }
+  .claim-btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px #00f5d470; }
+  .already-done { color: var(--muted); font-size: 14px; text-align: center; padding: 20px 0; }
+
+  /* Badges view */
+  #badges-view { display: none; margin-top: 14px; }
+  #badges-view.visible { display: block; }
+  .badges-meta { font-size: 11px; color: var(--muted); margin-bottom: 14px; font-family: 'Share Tech Mono', monospace; }
+  .badges-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .badge-cell {
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px; opacity: 0.38; transition: all 0.3s;
+  }
+  .badge-cell.earned { opacity: 1; }
+  .badge-cell-icon { font-size: 26px; margin-bottom: 6px; }
+  .badge-cell-name { font-size: 10px; font-weight: 700; line-height: 1.3; font-family: 'Share Tech Mono', monospace; }
+  .badge-cell-quest { font-size: 9px; color: #334155; margin-top: 4px; }
+  .all-done-card {
+    margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center;
+    background: linear-gradient(135deg, rgba(0,245,212,0.1), rgba(124,58,237,0.1));
+    border: 1px solid rgba(0,245,212,0.3);
+  }
+  .all-done-icon { font-size: 42px; }
+  .all-done-title { font-family: 'Orbitron', monospace; font-size: 15px; color: var(--cyan); margin: 10px 0 6px; }
+  .all-done-sub { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+
+  /* Notification */
+  #notification {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-60px);
+    background: var(--surface); border-radius: 12px; padding: 12px 22px;
+    font-weight: 700; font-size: 14px; z-index: 999;
+    box-shadow: 0 8px 32px #00000080;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+    opacity: 0; white-space: nowrap; font-family: 'Share Tech Mono', monospace;
+  }
+  #notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Footer */
+  #footer {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: linear-gradient(0deg, #030712 40%, transparent);
+    padding: 20px 18px 14px; pointer-events: none;
+  }
+  .footer-text { font-size: 9px; color: #1e293b; text-align: center; letter-spacing: 0.2em; font-family: 'Orbitron', monospace; }
+
+  /* Map view container */
+  #map-view { padding-top: 2px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="header">
+    <div class="header-top">
+      <div class="game-title">
+        <div class="game-title-sub">◈ CODE ASCEND ◈</div>
+        <div class="game-title-main">PLAYER ONE</div>
+      </div>
+      <div class="level-box">
+        <div class="level-label">
+          <span>LEVEL</span>
+          <span class="level-num" id="level-num">01</span>
+        </div>
+        <div class="avatar">🧑‍💻</div>
+      </div>
+    </div>
+    <div class="xp-section">
+      <div class="xp-meta">
+        <span id="level-title">Novice Coder</span>
+        <span id="xp-display">0 / 500 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="sl">QUESTS</div><div class="sv" id="stat-quests">0/15</div></div>
+      <div class="stat-pill"><div class="sl">TOTAL XP</div><div class="sv" id="stat-xp">0/3000</div></div>
+      <div class="stat-pill"><div class="sl">PROGRESS</div><div class="sv" id="stat-prog">0%</div></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchView('map')">🗺️ QUESTS</button>
+      <button class="nav-tab" onclick="switchView('badges')">🏅 BADGES</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <!-- Map View -->
+    <div id="map-view">
+      <div class="branch-filter">
+        <button class="filter-btn active" onclick="setFilter('all',this)">⚡ ALL</button>
+        <button class="filter-btn" onclick="setFilter('vibe',this)">🎵 VIBE</button>
+        <button class="filter-btn" onclick="setFilter('ml',this)">🤖 AI/ML</button>
+        <button class="filter-btn" onclick="setFilter('se',this)">🧑‍💻 SWE</button>
+      </div>
+      <div id="quest-list"></div>
+
+      <!-- Quest Detail (inline) -->
+      <div id="quest-detail">
+        <button class="back-btn" onclick="closeDetail()">← Back to Quest Map</button>
+        <div class="detail-card">
+          <div class="detail-header" id="detail-header"></div>
+          <div class="step-nav" id="step-nav"></div>
+          <div class="step-content" id="step-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges View -->
+    <div id="badges-view">
+      <div class="badges-meta" id="badges-meta">0 / 15 BADGES EARNED</div>
+      <div class="badges-grid" id="badges-grid"></div>
+      <div class="all-done-card" id="all-done" style="display:none">
+        <div class="all-done-icon">🎓</div>
+        <div class="all-done-title">ALL QUESTS COMPLETE</div>
+        <div class="all-done-sub">You're on the path to becoming a Software Engineer.<br>Now build something real.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"><div class="footer-text">◈ THE GOAL: SOFTWARE ENGINEER ◈</div></div>
+</div>
+
+<div id="notification">🎉 +150 XP · Badge Earned!</div>
+
+<script>
+const BRANCHES = {
+  vibe: { name: "Vibe Coding", color: "#00f5d4", icon: "🎵", desc: "AI-assisted development" },
+  ml:   { name: "AI & Machine Learning", color: "#f72585", icon: "🤖", desc: "How AI actually works" },
+  se:   { name: "Software Engineering", color: "#ffd60a", icon: "🧑‍💻", desc: "The professional path" },
+};
+
+const LEVEL_TITLES = [
+  "Novice Coder","Code Initiate","Digital Apprentice","Logic Builder",
+  "Syntax Warrior","Algorithm Adept","System Architect","AI Whisperer",
+  "Full Stack Knight","Senior Dev","Code Legend","SOFTWARE ENGINEER"
+];
+
+const QUESTS = [
+  // VIBE CODING
+  { id:"vc1", branch:"vibe", level:1, xp:100, title:"What is Vibe Coding?", icon:"🎵",
+    lore:"A new warrior awakens. Before touching a keyboard, you must understand the art of feeling your way through code.",
+    content:"Vibe coding means using AI tools like ChatGPT, Claude, or Copilot to help you build software by describing what you want in plain English. Instead of memorizing every syntax rule, you focus on ideas — and the AI helps translate them into real code. You guide, the AI assists.",
+    concepts:["Prompt-driven development","AI as a coding partner","Iterating with natural language","Describing intent, not syntax"],
+    challenge:"Try this: Open Claude or ChatGPT and type 'Build me a simple to-do list in HTML'. Study what it gives you. Can you change the colors by asking it to?",
+    badge:"🌀 Vibe Initiate" },
+  { id:"vc2", branch:"vibe", level:2, xp:150, title:"Prompting Like a Pro", icon:"✍️",
+    lore:"Words are your spells. A poorly cast spell does nothing. A master's words reshape reality.",
+    content:"The quality of your AI output depends entirely on the quality of your input. Great prompts are: specific (not vague), contextual (give background), example-driven (show what you want), and iterative (keep refining). Think of prompting as a skill just like writing or math.",
+    concepts:["Specificity in prompts","Zero-shot vs few-shot prompting","Role prompting ('Act as a...')","Chain of thought prompting"],
+    challenge:"Compare these two prompts: 'make a website' vs 'Create a dark-themed personal portfolio website for a high school student aspiring to be a software engineer'. Try both and compare results!",
+    badge:"🔮 Spell Crafter" },
+  { id:"vc3", branch:"vibe", level:3, xp:200, title:"Reading AI-Generated Code", icon:"🔍",
+    lore:"A warrior who cannot read the map is lost. You must understand what your AI partner creates.",
+    content:"You don't need to memorize everything, but you MUST be able to read code. Learn to identify: functions (blocks of reusable logic), variables (data storage), loops (repetition), and conditionals (decisions). AI will write it — you need to understand it enough to debug and improve it.",
+    concepts:["Functions and variables","Control flow (if/else, loops)","HTML structure basics","CSS styling patterns","JavaScript interactivity"],
+    challenge:"Take any AI-generated code snippet. Ask the AI to explain it line by line. Then try to change ONE thing yourself without asking the AI. Even changing a color or a number counts!",
+    badge:"📖 Code Reader" },
+  { id:"vc4", branch:"vibe", level:4, xp:250, title:"Debugging with AI", icon:"🐛",
+    lore:"Every hero faces monsters. Bugs are yours. The AI is your sword — but YOU must swing it.",
+    content:"Debugging is finding and fixing errors in code. With AI, you can paste broken code and ask 'Why doesn't this work?' But the real skill is understanding the error message, forming the right question, and learning from the fix — not just copy-pasting the solution.",
+    concepts:["Reading error messages","Console.log debugging","Asking AI about specific errors","Understanding the fix, not just applying it"],
+    challenge:"Intentionally break a piece of code (delete a bracket, misspell a variable). Paste the error into an AI and ask it to explain what went wrong. The goal is to understand the WHY.",
+    badge:"⚔️ Bug Slayer" },
+  { id:"vc5", branch:"vibe", level:5, xp:300, title:"Building Your First Real App", icon:"🏗️",
+    lore:"Theory becomes legend only when tested in battle. Build something real.",
+    content:"A great first project uses HTML (structure), CSS (style), and JavaScript (logic). With AI assistance, you can build things that would have taken months to learn alone. The key is breaking big ideas into small requests and assembling them piece by piece.",
+    concepts:["Project planning","Breaking features into prompts","Combining HTML/CSS/JS","Iterative building","Version awareness"],
+    challenge:"Build a 'Random Motivational Quote Generator' — a page with a button that shows a new quote each click. Use AI to help, but customize it with your own style and at least 5 original quotes.",
+    badge:"🏆 App Forger" },
+  // AI & ML
+  { id:"ml1", branch:"ml", level:1, xp:100, title:"What is Artificial Intelligence?", icon:"🤖",
+    lore:"To master a power, you must first understand its origin. AI is not magic — it is math and data.",
+    content:"AI is the simulation of human intelligence by machines. It includes everything from recommendation algorithms on YouTube to voice assistants to the large language models (LLMs) like Claude that write code with you. AI is not conscious — it's a very sophisticated pattern-matching system trained on massive amounts of data.",
+    concepts:["Narrow AI vs General AI","Machine Learning as a subset of AI","Examples in daily life","AI myths vs reality"],
+    challenge:"List 5 AI tools you've used this week without realizing it. Think: phone autocomplete, music recommendations, search suggestions, face unlock, spam filters.",
+    badge:"🧠 AI Awakened" },
+  { id:"ml2", branch:"ml", level:2, xp:150, title:"How Machine Learning Works", icon:"📊",
+    lore:"The machine doesn't think. It learns. Feed it data, show it patterns, and it will predict.",
+    content:"Machine Learning (ML) is when a computer learns from examples rather than explicit rules. You show it thousands of cat photos, it learns what makes a cat. There are 3 types: Supervised (labeled data), Unsupervised (find patterns yourself), and Reinforcement (learn by trial and reward). Most practical AI is supervised.",
+    concepts:["Training data","Supervised learning","Labels and features","Prediction vs classification","Overfitting and underfitting"],
+    challenge:"Think of the YouTube algorithm. What is its 'training data'? What is it trying to predict? What's the 'reward' it optimizes for? Write this out — you just described an ML system.",
+    badge:"📈 Data Apprentice" },
+  { id:"ml3", branch:"ml", level:3, xp:200, title:"Neural Networks Explained", icon:"🕸️",
+    lore:"Inspired by the human brain, these layered networks are the engine of modern AI.",
+    content:"A neural network is layers of neurons (math functions) that transform input into output. Input layer receives data, hidden layers find patterns, output layer gives the answer. Deep Learning = many hidden layers. This powers image recognition, language models, and self-driving cars.",
+    concepts:["Neurons and weights","Layers (input, hidden, output)","Activation functions","Backpropagation (learning from mistakes)","Deep Learning"],
+    challenge:"Visit playground.tensorflow.org — a visual neural network sandbox. Try to classify the spiral dataset. Play with adding layers and neurons. No code required, just exploration!",
+    badge:"🕸️ Neural Explorer" },
+  { id:"ml4", branch:"ml", level:4, xp:250, title:"Large Language Models (LLMs)", icon:"💬",
+    lore:"The tools you wield daily — Claude, GPT — are giants built on this foundation.",
+    content:"LLMs are neural networks trained on massive text data to predict the next word. Trained on billions of web pages, books, and code. They don't 'understand' — they statistically predict what comes next. But at scale, this produces remarkably intelligent-seeming behavior.",
+    concepts:["Transformer architecture (basics)","Tokens and context windows","Temperature and randomness","Fine-tuning vs prompting","Hallucinations"],
+    challenge:"Ask an LLM a question where you already know the answer well. Then ask the same question with slightly different wording. Notice how the response changes? That's the statistical nature of LLMs in action.",
+    badge:"🦾 LLM Initiate" },
+  { id:"ml5", branch:"ml", level:5, xp:300, title:"Using AI APIs in Your Code", icon:"🔌",
+    lore:"Now you command the power directly. Call the AI from within your own creations.",
+    content:"APIs (Application Programming Interfaces) let your code talk to other services. OpenAI, Anthropic, and others offer APIs so you can build apps powered by AI. You send a request (your prompt) and get a response — all programmatically. This is how real AI products are built.",
+    concepts:["What is an API?","HTTP requests (GET/POST)","API keys and authentication","JSON data format","Rate limits and costs"],
+    challenge:"Sign up for a free OpenAI or Anthropic API key. Look at the 'quickstart' documentation. You don't have to write code yet — just read the first example and identify: what is the input, output, and model name?",
+    badge:"🔌 API Connector" },
+  // SOFTWARE ENGINEERING
+  { id:"se1", branch:"se", level:1, xp:100, title:"The Software Engineer Mindset", icon:"🧑‍💻",
+    lore:"Engineers are not just coders. They are problem solvers, architects, and communicators.",
+    content:"Software Engineering is the disciplined approach to building reliable, maintainable software. A great engineer breaks complex problems into small ones, communicates clearly, considers edge cases, writes readable code, and ships things that actually work. AI amplifies these skills — it doesn't replace them.",
+    concepts:["Problem decomposition","Computational thinking","Reading documentation","Communication in tech","Growth mindset in engineering"],
+    challenge:"Take a problem you face daily (tracking homework, finding study music, remembering water breaks). Break it into the smallest possible steps as if explaining it to someone who's never done it. This is how engineers think.",
+    badge:"🧩 Problem Decomposer" },
+  { id:"se2", branch:"se", level:2, xp:150, title:"Git & Version Control", icon:"🌿",
+    lore:"Every master keeps records. Git is how engineers never lose their work — and collaborate with the world.",
+    content:"Git is a version control system — it tracks every change to your code over time. GitHub is where you host your git projects online. Key commands: git init (start), git add (stage), git commit (save snapshot), git push (upload), git pull (download). This is how ALL professional software is built.",
+    concepts:["Repositories (repos)","Commits as snapshots","Branches for features","Pull requests","GitHub as a portfolio"],
+    challenge:"Create a free GitHub account. Create your first repository called 'my-first-project'. Add a README file that describes what you want to build. This is now your public developer portfolio — it matters!",
+    badge:"🌿 Git Initiate" },
+  { id:"se3", branch:"se", level:3, xp:200, title:"Web Development Foundations", icon:"🌐",
+    lore:"The web is your canvas. HTML is structure, CSS is beauty, JavaScript is life.",
+    content:"Every website is built on three pillars. HTML defines what's on the page (headings, paragraphs, buttons). CSS controls how it looks (colors, fonts, layout). JavaScript makes it interactive (clicks, animations, data). Master these three and you can build anything on the web.",
+    concepts:["HTML tags and structure","CSS selectors and properties","JavaScript DOM manipulation","Browser DevTools","Responsive design basics"],
+    challenge:"Without AI, write a simple HTML page from memory: a heading with your name, a paragraph about your goal, and a button. Then use AI to make it look 10x better with CSS.",
+    badge:"🌐 Web Weaver" },
+  { id:"se4", branch:"se", level:4, xp:250, title:"Backend & Databases 101", icon:"🗄️",
+    lore:"The front is what users see. The back is where the real power lives.",
+    content:"Frontend = what users see (browser). Backend = server logic + database. Databases store persistent data. Popular backend languages: Python (Django/Flask), JavaScript (Node.js). Databases: SQL (structured tables) or NoSQL (flexible JSON). When you log into an app — that's a backend at work.",
+    concepts:["Client vs server","HTTP requests and responses","REST APIs","SQL basics (SELECT, INSERT)","Authentication fundamentals"],
+    challenge:"Describe the backend of Instagram in plain English: What data is stored? What happens when you post a photo? When you like something? You've just designed a basic database schema.",
+    badge:"🗄️ Backend Explorer" },
+  { id:"se5", branch:"se", level:5, xp:300, title:"Your Path to Software Engineer", icon:"🚀",
+    lore:"The map is drawn. The skills are yours. Now choose your road.",
+    content:"To become a software engineer: build projects, contribute to open source on GitHub, learn CS fundamentals (algorithms, data structures), network on LinkedIn with engineers, apply for internships in 11th-12th grade. Consider CS degrees but know bootcamps/self-taught paths also work. The key: ship real things.",
+    concepts:["Portfolio building strategy","CS degree vs bootcamp vs self-taught","Internship timelines","Open source contribution","Interview prep (LeetCode, system design)"],
+    challenge:"Write a 6-month learning plan. Month 1-2: Finish this course. Month 3-4: Build one real project. Month 5-6: Put it on GitHub and apply to one internship or program. Share it with someone who will hold you accountable.",
+    badge:"🚀 Future Engineer" },
+];
+
+// ── State ──────────────────────────────────────────────
+let state = {
+  completed: new Set(),
+  xp: 0,
+  activeQuestId: null,
+  activeStep: 0,
+  currentView: 'map',
+  filter: 'all',
+};
+
+// Load from localStorage
+try {
+  const saved = localStorage.getItem('codeascend');
+  if (saved) {
+    const d = JSON.parse(saved);
+    state.completed = new Set(d.completed || []);
+    state.xp = d.xp || 0;
+  }
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem('codeascend', JSON.stringify({ completed: [...state.completed], xp: state.xp })); } catch(e) {}
+}
+
+// ── Computed ──────────────────────────────────────────
+function getLevel() { return Math.floor(state.xp / 500) + 1; }
+function getXpInLevel() { return state.xp % 500; }
+function getLevelTitle() { const l = getLevel(); return LEVEL_TITLES[Math.min(l-1, LEVEL_TITLES.length-1)]; }
+function isUnlocked(quest) {
+  const bq = QUESTS.filter(q => q.branch === quest.branch).sort((a,b) => a.level - b.level);
+  const idx = bq.findIndex(q => q.id === quest.id);
+  if (idx === 0) return true;
+  return state.completed.has(bq[idx-1].id);
+}
+function totalXP() { return QUESTS.reduce((s,q) => s+q.xp, 0); }
+function earnedXP() { return QUESTS.filter(q => state.completed.has(q.id)).reduce((s,q) => s+q.xp, 0); }
+
+// ── Render Header ──────────────────────────────────────
+function renderHeader() {
+  const level = getLevel();
+  const xpIn = getXpInLevel();
+  const pct = (xpIn / 500) * 100;
+  document.getElementById('level-num').textContent = String(level).padStart(2,'0');
+  document.getElementById('level-title').textContent = getLevelTitle();
+  document.getElementById('xp-display').textContent = `${xpIn} / 500 XP`;
+  document.getElementById('xp-fill').style.width = pct + '%';
+  document.getElementById('stat-quests').textContent = `${state.completed.size}/${QUESTS.length}`;
+  document.getElementById('stat-xp').textContent = `${earnedXP()}/${totalXP()}`;
+  document.getElementById('stat-prog').textContent = Math.round((state.completed.size/QUESTS.length)*100) + '%';
+}
+
+// ── Render Quest List ──────────────────────────────────
+function renderQuestList() {
+  const container = document.getElementById('quest-list');
+  const filtered = state.filter === 'all' ? QUESTS : QUESTS.filter(q => q.branch === state.filter);
+  const branches = state.filter === 'all' ? ['vibe','ml','se'] : [state.filter];
+
+  container.innerHTML = branches.map(branch => {
+    const bInfo = BRANCHES[branch];
+    const bQuests = filtered.filter(q => q.branch === branch);
+    const done = bQuests.filter(q => state.completed.has(q.id)).length;
+    return `
+      <div class="branch-section">
+        <div class="branch-header">
+          <span style="font-size:18px">${bInfo.icon}</span>
+          <div class="branch-header-info">
+            <div class="bn" style="color:${bInfo.color}">${bInfo.name}</div>
+            <div class="bd">${bInfo.desc}</div>
+          </div>
+          <div class="branch-count">${done}/${bQuests.length}</div>
+        </div>
+        ${bQuests.map(q => renderQuestCard(q, bInfo)).join('')}
+      </div>`;
+  }).join('');
+}
+
+function renderQuestCard(quest, bInfo) {
+  const completed = state.completed.has(quest.id);
+  const unlocked = isUnlocked(quest);
+  const active = state.activeQuestId === quest.id;
+  let cls = 'quest-card';
+  if (!unlocked) cls += ' locked';
+  else if (completed) cls += ' completed';
+  if (active) cls += ' active';
+  const onclick = unlocked ? `onclick="openQuest('${quest.id}')"` : '';
+  return `
+    <div class="${cls}" ${onclick} style="${active ? `border-color:${bInfo.color}` : ''}">
+      ${active ? `<div style="position:absolute;inset:0;background:linear-gradient(135deg,${bInfo.color}10,transparent);pointer-events:none"></div>` : ''}
+      <span class="quest-icon">${quest.icon}</span>
+      <div class="quest-info">
+        <div class="quest-name${completed ? ' done' : ''}">${quest.title}</div>
+        <div class="quest-branch-label" style="color:${bInfo.color}">${bInfo.name}</div>
+      </div>
+      <div>${completed ? '✅' : !unlocked ? '🔒' : `<span class="quest-xp">+${quest.xp} XP</span>`}</div>
+    </div>`;
+}
+
+// ── Quest Detail ──────────────────────────────────────
+function openQuest(id) {
+  state.activeQuestId = id;
+  state.activeStep = 0;
+  document.getElementById('quest-list').style.display = 'none';
+  document.querySelector('.branch-filter').style.display = 'none';
+  document.getElementById('quest-detail').classList.add('visible');
+  renderDetail();
+}
+
+function closeDetail() {
+  state.activeQuestId = null;
+  document.getElementById('quest-list').style.display = '';
+  document.querySelector('.branch-filter').style.display = '';
+  document.getElementById('quest-detail').classList.remove('visible');
+  renderQuestList();
+}
+
+function renderDetail() {
+  const quest = QUESTS.find(q => q.id === state.activeQuestId);
+  if (!quest) return;
+  const bInfo = BRANCHES[quest.branch];
+
+  // Header
+  document.getElementById('detail-header').innerHTML = `
+    <div style="background:linear-gradient(135deg,${bInfo.color}20,transparent);margin:-20px -22px 16px;padding:20px 22px 16px;border-bottom:1px solid ${bInfo.color}30">
+      <div class="detail-badge" style="color:${bInfo.color}">${bInfo.icon} ${bInfo.name} · Level ${quest.level}</div>
+      <div class="detail-title">${quest.title}</div>
+      <div class="detail-xp-badge">+${quest.xp} XP</div>
+    </div>`;
+
+  // Step nav
+  const steps = ['📖 Lore','📚 Learn','💡 Concepts','⚔️ Challenge','🏆 Claim'];
+  document.getElementById('step-nav').innerHTML = steps.map((label, i) => {
+    let cls = 'step-btn';
+    if (i === state.activeStep) cls += ' active';
+    else if (i < state.activeStep) cls += ' done-step';
+    const bg = i === state.activeStep ? bInfo.color : '';
+    const col = i === state.activeStep ? '#000' : '';
+    return `<button class="${cls}" onclick="setStep(${i})" style="${bg ? `background:${bg};border-color:${bg};color:${col}` : ''}">${label}</button>`;
+  }).join('');
+
+  // Step content
+  const completed = state.completed.has(quest.id);
+  let html = '';
+  const s = state.activeStep;
+
+  if (s === 0) {
+    html = `
+      <div class="lore-box" style="border-color:${bInfo.color}">"${quest.lore}"</div>
+      <button class="action-btn" style="background:linear-gradient(135deg,${bInfo.color},${bInfo.color}bb);color:#000" onclick="setStep(1)">BEGIN QUEST →</button>`;
+  } else if (s === 1) {
+    html = `
+      <p class="learn-text">${quest.content}</p>
+      <button class="action-btn" style="background:${bInfo.color};color:#000" onclick="setStep(2)">Next: Key Concepts →</button>`;
+  } else if (s === 2) {
+    html = `
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;font-family:'Share Tech Mono',monospace">Core Concepts</div>
+      <div class="concepts-list">
+        ${quest.concepts.map((c,i) => `
+          <div class="concept-item">
+            <span class="concept-num" style="color:${bInfo.color}">0${i+1}</span>
+            <span class="concept-text">${c}</span>
+          </div>`).join('')}
+      </div>
+      <button class="action-btn" style="background:${bInfo.color};color:#000" onclick="setStep(3)">Next: Your Challenge →</button>`;
+  } else if (s === 3) {
+    html = `
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;font-family:'Share Tech Mono',monospace">⚔️ Quest Challenge</div>
+      <div class="challenge-box">${quest.challenge}</div>
+      <div class="challenge-hint">⚡ Complete this challenge in the real world, then come back to claim your XP and badge.</div>
+      <button class="action-btn" style="background:#ffd60a;color:#000" onclick="setStep(4)">I Did It! Claim Reward →</button>`;
+  } else if (s === 4) {
+    if (completed) {
+      html = `<div class="claim-center"><div class="claim-icon">✅</div><div class="already-done">Quest already completed!</div><div style="margin-top:8px;font-size:20px;color:${bInfo.color}">${quest.badge}</div></div>`;
+    } else {
+      html = `
+        <div class="claim-center">
+          <span class="claim-icon">🏆</span>
+          <div class="claim-title">Quest Complete!</div>
+          <div class="claim-sub">You've earned the <strong style="color:${bInfo.color}">${quest.badge}</strong> badge</div>
+          <div class="claim-xp-display">+${quest.xp} XP 🌟</div>
+          <button class="claim-btn" onclick="claimQuest('${quest.id}')">CLAIM +${quest.xp} XP</button>
+        </div>`;
+    }
+  }
+
+  document.getElementById('step-content').innerHTML = html;
+}
+
+function setStep(i) {
+  state.activeStep = i;
+  renderDetail();
+}
+
+function claimQuest(id) {
+  const quest = QUESTS.find(q => q.id === id);
+  if (!quest || state.completed.has(id)) return;
+  state.completed.add(id);
+  state.xp += quest.xp;
+  save();
+  showNotification(`+${quest.xp} XP · ${quest.badge}`, BRANCHES[quest.branch].color);
+  closeDetail();
+  renderHeader();
+  renderQuestList();
+}
+
+// ── Badges View ────────────────────────────────────────
+function renderBadges() {
+  const earned = state.completed.size;
+  document.getElementById('badges-meta').textContent = `${earned} / ${QUESTS.length} BADGES EARNED`;
+  document.getElementById('badges-grid').innerHTML = QUESTS.map(quest => {
+    const done = state.completed.has(quest.id);
+    const bInfo = BRANCHES[quest.branch];
+    return `
+      <div class="badge-cell${done ? ' earned' : ''}" style="${done ? `border-color:${bInfo.color}40;background:${bInfo.color}10` : ''}">
+        <div class="badge-cell-icon">${done ? quest.icon : '🔒'}</div>
+        <div class="badge-cell-name" style="${done ? `color:${bInfo.color}` : 'color:var(--muted)'}">${done ? quest.badge : '???'}</div>
+        <div class="badge-cell-quest">${done ? quest.title : 'Complete quest to unlock'}</div>
+      </div>`;
+  }).join('');
+  document.getElementById('all-done').style.display = earned === QUESTS.length ? 'block' : 'none';
+}
+
+// ── Notification ───────────────────────────────────────
+function showNotification(text, color) {
+  const el = document.getElementById('notification');
+  el.textContent = '🎉 ' + text;
+  el.style.border = `1px solid ${color}`;
+  el.style.color = color;
+  el.style.boxShadow = `0 0 30px ${color}40`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ── View Switching ──────────────────────────────────────
+function switchView(v) {
+  state.currentView = v;
+  // Close any open detail
+  if (state.activeQuestId) closeDetail();
+  document.getElementById('map-view').style.display = v === 'map' ? '' : 'none';
+  document.getElementById('badges-view').style.display = v === 'badges' ? '' : 'none';
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0 && v==='map') || (i===1 && v==='badges'));
+  });
+  if (v === 'badges') renderBadges();
+}
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuestList();
+}
+
+// ── Init ───────────────────────────────────────────────
+renderHeader();
+renderQuestList();
+</script>
+</body>
+</html>
